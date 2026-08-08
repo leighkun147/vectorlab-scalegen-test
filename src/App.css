@@ -472,3 +472,246 @@ body {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.nav-btn-accent {
+  background: var(--accent-primary);
+  border: none;
+}
+
+.option-text {
+  flex: 1;
+  font-size: 0.95rem;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.item-counter {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.visual-svg-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.visual-svg-wrap svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.mobile-list-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(99, 102, 241, 0.2);
+  color: #c7d2fe;
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+.back-label {
+  display: inline;
+}
+
+.brand-name {
+  display: inline;
+}
+
+/* ---------------------------------------------------- */
+/* PHONE / TELEGRAM MINI APP                            */
+/* ---------------------------------------------------- */
+@media (max-width: 900px) {
+  .landing-root {
+    justify-content: flex-start;
+    padding: 1.5rem 1rem 2.5rem;
+    min-height: 100dvh;
+    min-height: var(--tg-viewport-stable-height, 100dvh);
+  }
+
+  .landing-hero {
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-title {
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+
+  .hero-subtitle {
+    font-size: 0.95rem;
+  }
+
+  .portal-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    max-width: 480px;
+  }
+
+  .portal-card {
+    padding: 1.25rem;
+    border-radius: 1rem;
+  }
+
+  .portal-card:hover {
+    transform: none;
+  }
+
+  .card-footer {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .app-root {
+    height: 100dvh;
+    height: var(--tg-viewport-stable-height, 100dvh);
+  }
+
+  .app-header {
+    height: auto;
+    min-height: 56px;
+    padding: 0.65rem 0.75rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .back-portal-btn {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.8rem;
+  }
+
+  .back-label {
+    display: none;
+  }
+
+  .brand-title {
+    font-size: 0.9rem;
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .brand-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 42vw;
+  }
+
+  .badge-counter {
+    display: none;
+  }
+
+  .mobile-list-toggle {
+    display: inline-flex;
+  }
+
+  .main-container {
+    position: relative;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    border: none;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(86vw, 340px);
+    z-index: 30;
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    box-shadow: 12px 0 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .detail-area {
+    width: 100%;
+    padding: 1rem 0.85rem 1.5rem;
+  }
+
+  .question-view-card {
+    gap: 1rem;
+  }
+
+  .question-meta {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .item-counter {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .question-text {
+    font-size: 1rem;
+    padding: 1rem;
+  }
+
+  .visual-canvas-card {
+    padding: 0.75rem;
+  }
+
+  .option-card {
+    padding: 0.85rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .explanation-box {
+    padding: 1rem;
+  }
+
+  .nav-footer {
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0.7rem 0.75rem;
+    font-size: 0.85rem;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-badge {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  .hero-title {
+    font-size: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 1.2rem;
+  }
+
+  .mobile-list-toggle span {
+    display: none;
+  }
+}
