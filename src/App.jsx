@@ -56,7 +56,7 @@ const BUNDLES = [
   }
 ];
 
-export default function App() {
+export default function App({ buildId = '' }) {
   const [activeBundle, setActiveBundle] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -108,7 +108,10 @@ export default function App() {
     setShowExplanation(false);
     setMobileListOpen(false);
 
-    fetch(`${activeBundle.file}?t=${Date.now()}`)
+    fetch(`${activeBundle.file}?t=${Date.now()}&b=${encodeURIComponent(buildId)}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    })
       .then((res) => res.json())
       .then((data) => {
         setQuestions(data);
@@ -118,7 +121,7 @@ export default function App() {
         console.error('Error loading dataset:', err);
         setLoading(false);
       });
-  }, [activeBundle]);
+  }, [activeBundle, buildId]);
 
   const filteredQuestions = questions.filter((q) => {
     const qText = (q.question || '').toLowerCase();
@@ -163,6 +166,11 @@ export default function App() {
           <p className="hero-subtitle">
             Choose one of the 3 generated visual MCQ tiers below to load its questions, SVG vector graphics, and LaTeX explanations into memory.
           </p>
+          {buildId ? (
+            <p className="build-stamp" aria-label="Build version">
+              build {buildId}
+            </p>
+          ) : null}
         </div>
 
         <div className="portal-grid">

@@ -96,6 +96,14 @@ body {
   line-height: 1.55;
 }
 
+.build-stamp {
+  margin-top: 0.85rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 .portal-grid {
   display: flex;
   flex-direction: column;
