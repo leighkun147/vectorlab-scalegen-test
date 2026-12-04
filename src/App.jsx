@@ -13,7 +13,9 @@ import {
   ArrowLeft,
   Zap,
   Activity,
-  Cpu
+  Cpu,
+  List,
+  X
 } from 'lucide-react';
 import LatexText from './LatexText';
 import './App.css';
@@ -54,7 +56,7 @@ const BUNDLES = [
   }
 ];
 
-export default function App() {
+export default function App({ buildId = '' }) {
   const [activeBundle, setActiveBundle] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -62,13 +64,39 @@ export default function App() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [userSelectedOption, setUserSelectedOption] = useState(null);
   const [showExplanation, setShowExplanation] = useState(false);
+  const [mobileListOpen, setMobileListOpen] = useState(false);
 
-  // Initialize Telegram Web App SDK
+  // Initialize Telegram Web App SDK for phone / Mini App
   useEffect(() => {
-    if (window.Telegram?.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+    const tg = window.Telegram?.WebApp;
+    if (!tg) return;
+
+    tg.ready();
+    tg.expand();
+
+    try {
+      tg.setHeaderColor('#090d16');
+      tg.setBackgroundColor('#090d16');
+    } catch (_) {
+      /* older clients */
     }
+
+    try {
+      tg.disableVerticalSwipes?.();
+    } catch (_) {
+      /* optional API */
+    }
+
+    const applyViewport = () => {
+      document.documentElement.style.setProperty(
+        '--tg-viewport-stable-height',
+        `${tg.viewportStableHeight || window.innerHeight}px`
+      );
+    };
+
+    applyViewport();
+    tg.onEvent?.('viewportChanged', applyViewport);
+    return () => tg.offEvent?.('viewportChanged', applyViewport);
   }, []);
 
   useEffect(() => {
@@ -78,8 +106,12 @@ export default function App() {
     setSelectedIndex(0);
     setUserSelectedOption(null);
     setShowExplanation(false);
+    setMobileListOpen(false);
 
-    fetch(`${activeBundle.file}?t=${Date.now()}`)
+    fetch(`${activeBundle.file}?t=${Date.now()}&b=${encodeURIComponent(buildId)}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    })
       .then((res) => res.json())
       .then((data) => {
         setQuestions(data);
@@ -89,7 +121,7 @@ export default function App() {
         console.error('Error loading dataset:', err);
         setLoading(false);
       });
-  }, [activeBundle]);
+  }, [activeBundle, buildId]);
 
   const filteredQuestions = questions.filter((q) => {
     const qText = (q.question || '').toLowerCase();
@@ -134,6 +166,11 @@ export default function App() {
           <p className="hero-subtitle">
             Choose one of the 3 generated visual MCQ tiers below to load its questions, SVG vector graphics, and LaTeX explanations into memory.
           </p>
+          {buildId ? (
+            <p className="build-stamp" aria-label="Build version">
+              build {buildId}
+            </p>
+          ) : null}
         </div>
 
         <div className="portal-grid">
@@ -174,22 +211,40 @@ export default function App() {
       {/* Header Bar */}
       <header className="app-header">
         <button className="back-portal-btn" onClick={() => setActiveBundle(null)}>
-          <ArrowLeft size={16} /> Switch Dataset
+          <ArrowLeft size={16} />
+          <span className="back-label">Switch Dataset</span>
         </button>
 
         <div className="brand-title">
           <Layers className="text-indigo-400" size={22} />
-          {activeBundle.name}
-          <span className="badge-counter">{questions.length} Items Loaded</span>
+          <span className="brand-name">{activeBundle.name}</span>
+          <span className="badge-counter">{questions.length} Items</span>
         </div>
 
-        <div style={{ width: 120 }}></div>
+        <button
+          className="mobile-list-toggle"
+          type="button"
+          aria-label={mobileListOpen ? 'Close question list' : 'Open question list'}
+          onClick={() => setMobileListOpen((open) => !open)}
+        >
+          {mobileListOpen ? <X size={18} /> : <List size={18} />}
+          <span>Questions</span>
+        </button>
       </header>
 
       {/* Main Container */}
       <main className="main-container">
+        {mobileListOpen && (
+          <button
+            type="button"
+            className="sidebar-backdrop"
+            aria-label="Close question list"
+            onClick={() => setMobileListOpen(false)}
+          />
+        )}
+
         {/* Sidebar Navigation */}
-        <aside className="sidebar">
+        <aside className={`sidebar ${mobileListOpen ? 'open' : ''}`}>
           <div className="search-box">
             <Search className="search-icon" size={18} />
             <input
@@ -222,6 +277,7 @@ export default function App() {
                     setSelectedIndex(idx);
                     setUserSelectedOption(null);
                     setShowExplanation(false);
+                    setMobileListOpen(false);
                   }}
                 >
                   <div className="item-header">
@@ -254,7 +310,7 @@ export default function App() {
                 <span className="difficulty-pill">
                   Difficulty: {currentQ.difficulty_level || 5} / 10
                 </span>
-                <span style={{ marginLeft: 'auto', fontSize: '0.85rem', color: '#94a3b8' }}>
+                <span className="item-counter">
                   Item {selectedIndex + 1} of {filteredQuestions.length}
                 </span>
               </div>
@@ -269,8 +325,8 @@ export default function App() {
               {currentQ.visual && (
                 <div className="visual-canvas-card">
                   <div
+                    className="visual-svg-wrap"
                     dangerouslySetInnerHTML={{ __html: currentQ.visual }}
-                    style={{ width: '100%', display: 'flex', justifyContent: 'center' }}
                   />
                 </div>
               )}
@@ -296,7 +352,7 @@ export default function App() {
                         onClick={() => handleSelectOption(oIdx)}
                       >
                         <div className="option-letter">{letters[oIdx]}</div>
-                        <div style={{ flex: 1, fontSize: '0.95rem' }}>
+                        <div className="option-text">
                           <LatexText text={opt} />
                         </div>
                         {userSelectedOption !== null && isCorrect && (
@@ -330,15 +386,14 @@ export default function App() {
                   onClick={handlePrev}
                   disabled={selectedIndex === 0}
                 >
-                  <ChevronLeft size={18} /> Previous Question
+                  <ChevronLeft size={18} /> Previous
                 </button>
 
                 <button
-                  className="nav-btn"
-                  style={{ background: 'var(--accent-primary)', border: 'none' }}
+                  className="nav-btn nav-btn-accent"
                   onClick={() => setShowExplanation(!showExplanation)}
                 >
-                  <Eye size={18} /> {showExplanation ? 'Hide Explanation' : 'Show Explanation'}
+                  <Eye size={18} /> {showExplanation ? 'Hide' : 'Explain'}
                 </button>
 
                 <button
@@ -346,7 +401,7 @@ export default function App() {
                   onClick={handleNext}
                   disabled={selectedIndex === filteredQuestions.length - 1}
                 >
-                  Next Question <ChevronRight size={18} />
+                  Next <ChevronRight size={18} />
                 </button>
               </div>
             </div>
